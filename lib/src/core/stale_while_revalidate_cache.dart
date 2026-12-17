@@ -258,7 +258,7 @@ class SwrCache<K, V> {
       return value;
     } finally {
       if (isCurrent()) {
-        _inFlight.remove(key);
+        unawaited(_inFlight.remove(key));
       }
     }
   }

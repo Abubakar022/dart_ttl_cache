@@ -9,7 +9,7 @@ void main() {
   test('stress test: 5,000 randomized set/get/expire/evict operations', () async {
     const totalOps = 5000;
     const keySpace = 250;
-    const maxEntries = 100;
+    const maxEntries = 50;
 
     final random = Random(42);
     var now = DateTime(2026, 1, 1, 12, 0, 0);

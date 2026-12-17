@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dart_ttl_cache/dart_ttl_cache.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 void main() {
   runApp(const CacheExampleApp());
@@ -14,13 +14,10 @@ class CacheExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return WidgetsApp(
       title: 'dart_ttl_cache Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
-      home: const CacheDemoPage(),
+      color: const Color(0xFF3F51B5),
+      builder: (context, child) => const CacheDemoPage(),
     );
   }
 }
@@ -102,42 +99,46 @@ class _CacheDemoPageState extends State<CacheDemoPage> {
   Widget build(BuildContext context) {
     final stats = _cache.stats;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('dart_ttl_cache Demo')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+    return Container(
+      color: const Color(0xFFF5F7FA),
+      padding: const EdgeInsets.all(20),
+      child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Cache Stats (maxEntries: 3, TTL: 8s)',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      children: [
-                        Chip(label: Text('Hits: ${stats.hits}')),
-                        Chip(label: Text('Misses: ${stats.misses}')),
-                        Chip(label: Text('Evictions: ${stats.evictions}')),
-                        Chip(label: Text('Expirations: ${stats.expirations}')),
-                        Chip(label: Text('Size: ${stats.size}/3')),
-                        Chip(
-                          label: Text(
-                            'Hit Rate: ${stats.hitRate.toStringAsFixed(1)}%',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            const Text(
+              'dart_ttl_cache Demo (maxEntries: 3, TTL: 8s)',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1A1C1E),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFDADCE0)),
+              ),
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                children: [
+                  _StatBadge(label: 'Hits', value: '${stats.hits}'),
+                  _StatBadge(label: 'Misses', value: '${stats.misses}'),
+                  _StatBadge(label: 'Evictions', value: '${stats.evictions}'),
+                  _StatBadge(
+                    label: 'Expirations',
+                    value: '${stats.expirations}',
+                  ),
+                  _StatBadge(label: 'Size', value: '${stats.size}/3'),
+                  _StatBadge(
+                    label: 'Hit Rate',
+                    value: '${stats.hitRate.toStringAsFixed(1)}%',
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -146,45 +147,105 @@ class _CacheDemoPageState extends State<CacheDemoPage> {
               runSpacing: 8,
               children: [
                 for (final id in const ['user_1', 'user_2', 'user_3', 'user_4'])
-                  FilledButton(
-                    onPressed: _isLoading ? null : () => _fetchUser(id),
-                    child: Text('Fetch $id'),
+                  _ActionButton(
+                    label: 'Fetch $id',
+                    onTap: _isLoading ? null : () => _fetchUser(id),
                   ),
-                OutlinedButton(
-                  onPressed: _purgeExpired,
-                  child: const Text('Force Expire / Purge'),
+                _ActionButton(
+                  label: 'Force Expire / Purge',
+                  onTap: _purgeExpired,
                 ),
-                OutlinedButton(
-                  onPressed: _clearCache,
-                  child: const Text('Clear All'),
+                _ActionButton(
+                  label: 'Clear All',
+                  onTap: _clearCache,
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            if (_isLoading) const LinearProgressIndicator(),
-            if (_lastResult != null) ...[
-              const SizedBox(height: 8),
+            if (_lastResult != null)
               Text(
                 _lastResult!,
-                style: Theme.of(context).textTheme.bodyLarge,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF202124),
+                ),
               ),
-            ],
             const SizedBox(height: 12),
-            Text(
+            const Text(
               'Event Stream',
-              style: Theme.of(context).textTheme.titleSmall,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF3C4043),
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Expanded(
               child: ListView.builder(
                 itemCount: _logs.length,
-                itemBuilder: (context, index) => Text(
-                  _logs[index],
-                  style: Theme.of(context).textTheme.bodySmall,
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    _logs[index],
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF5F6368),
+                    ),
+                  ),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatBadge extends StatelessWidget {
+  const _StatBadge({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '$label: $value',
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFF3F51B5),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: onTap == null
+              ? const Color(0xFFBDBDBD)
+              : const Color(0xFF3F51B5),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            color: Color(0xFFFFFFFF),
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );
