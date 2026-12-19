@@ -17,7 +17,10 @@ void main() {
       expect(entry.createdAt, created);
       expect(entry.expiresAt, expires);
       expect(entry.lastAccessedAt, created);
-      expect(entry.isExpiredAt(created.add(const Duration(seconds: 29))), false);
+      expect(
+        entry.isExpiredAt(created.add(const Duration(seconds: 29))),
+        false,
+      );
       expect(entry.isExpiredAt(expires), true);
       expect(entry.isExpiredAt(expires.add(const Duration(seconds: 1))), true);
       expect(entry.isExpired, isTrue); // 2026-01-01 is in the past
@@ -88,18 +91,15 @@ void main() {
         CacheClearedEvent<String, int>(timestamp: now, clearedCount: 3),
       ];
 
-      expect(
-        events.map((e) => e.type).toList(),
-        [
-          CacheEventType.set,
-          CacheEventType.hit,
-          CacheEventType.miss,
-          CacheEventType.expired,
-          CacheEventType.evicted,
-          CacheEventType.removed,
-          CacheEventType.cleared,
-        ],
-      );
+      expect(events.map((e) => e.type).toList(), [
+        CacheEventType.set,
+        CacheEventType.hit,
+        CacheEventType.miss,
+        CacheEventType.expired,
+        CacheEventType.evicted,
+        CacheEventType.removed,
+        CacheEventType.cleared,
+      ]);
 
       for (final event in events) {
         expect(event.timestamp, now);

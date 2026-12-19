@@ -6,14 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('TtlCache validation', () {
     test('throws on invalid constructor arguments and negative ttl', () {
-      expect(
-        () => TtlCache<String, int>(maxEntries: 0),
-        throwsArgumentError,
-      );
-      expect(
-        () => TtlCache<String, int>(maxEntries: -5),
-        throwsArgumentError,
-      );
+      expect(() => TtlCache<String, int>(maxEntries: 0), throwsArgumentError);
+      expect(() => TtlCache<String, int>(maxEntries: -5), throwsArgumentError);
       expect(
         () => TtlCache<String, int>(defaultTtl: const Duration(seconds: -1)),
         throwsArgumentError,
@@ -57,165 +51,170 @@ void main() {
       await cache.dispose();
     });
 
-    test('supports per-entry ttl override, zero ttl, and purgeExpired',
-        () async {
-      var now = DateTime(2026, 6, 1, 10, 0, 0);
-      final cache = TtlCache<String, int>(
-        defaultTtl: const Duration(seconds: 30),
-        clock: () => now,
-      );
+    test(
+      'supports per-entry ttl override, zero ttl, and purgeExpired',
+      () async {
+        var now = DateTime(2026, 6, 1, 10, 0, 0);
+        final cache = TtlCache<String, int>(
+          defaultTtl: const Duration(seconds: 30),
+          clock: () => now,
+        );
 
-      cache.set('short', 1, ttl: const Duration(seconds: 5));
-      cache.set('instant', 2, ttl: Duration.zero);
-      cache.set('long', 3);
+        cache.set('short', 1, ttl: const Duration(seconds: 5));
+        cache.set('instant', 2, ttl: Duration.zero);
+        cache.set('long', 3);
 
-      expect(cache.containsKey('instant'), false);
-      expect(cache.containsKey('short'), true);
+        expect(cache.containsKey('instant'), false);
+        expect(cache.containsKey('short'), true);
 
-      now = now.add(const Duration(seconds: 6));
-      final purged = cache.purgeExpired();
-      expect(purged, 1);
-      expect(cache.containsKey('short'), false);
-      expect(cache.get('long'), 3);
+        now = now.add(const Duration(seconds: 6));
+        final purged = cache.purgeExpired();
+        expect(purged, 1);
+        expect(cache.containsKey('short'), false);
+        expect(cache.get('long'), 3);
 
-      await cache.dispose();
-    });
+        await cache.dispose();
+      },
+    );
   });
 
   group('TtlCache LRU eviction', () {
-    test('evicts least recently used entry when maxEntries is exceeded',
-        () async {
-      var now = DateTime(2026, 6, 1, 10, 0, 0);
-      final cache = TtlCache<String, int>(
-        maxEntries: 2,
-        clock: () => now,
-      );
+    test(
+      'evicts least recently used entry when maxEntries is exceeded',
+      () async {
+        var now = DateTime(2026, 6, 1, 10, 0, 0);
+        final cache = TtlCache<String, int>(maxEntries: 2, clock: () => now);
 
-      cache.set('a', 1);
-      now = now.add(const Duration(seconds: 1));
-      cache.set('b', 2);
-      now = now.add(const Duration(seconds: 1));
+        cache.set('a', 1);
+        now = now.add(const Duration(seconds: 1));
+        cache.set('b', 2);
+        now = now.add(const Duration(seconds: 1));
 
-      // Access 'a' so 'b' becomes the least recently used.
-      expect(cache.get('a'), 1);
+        // Access 'a' so 'b' becomes the least recently used.
+        expect(cache.get('a'), 1);
 
-      // Insert 'c' -> should evict 'b', keeping 'a' and 'c'.
-      cache.set('c', 3);
-      expect(cache.containsKey('b'), false);
-      expect(cache.get('a'), 1);
-      expect(cache.get('c'), 3);
-      expect(cache.stats.evictions, 1);
+        // Insert 'c' -> should evict 'b', keeping 'a' and 'c'.
+        cache.set('c', 3);
+        expect(cache.containsKey('b'), false);
+        expect(cache.get('a'), 1);
+        expect(cache.get('c'), 3);
+        expect(cache.stats.evictions, 1);
 
-      await cache.dispose();
-    });
+        await cache.dispose();
+      },
+    );
 
-    test('overwriting existing key updates LRU without triggering eviction',
-        () async {
-      final cache = TtlCache<String, int>(maxEntries: 2);
-      cache.set('a', 1);
-      cache.set('b', 2);
-      cache.set('a', 10); // Overwrite 'a', making 'b' LRU
-      expect(cache.stats.evictions, 0);
+    test(
+      'overwriting existing key updates LRU without triggering eviction',
+      () async {
+        final cache = TtlCache<String, int>(maxEntries: 2);
+        cache.set('a', 1);
+        cache.set('b', 2);
+        cache.set('a', 10); // Overwrite 'a', making 'b' LRU
+        expect(cache.stats.evictions, 0);
 
-      cache.set('c', 3); // Should evict 'b'
-      expect(cache.get('a'), 10);
-      expect(cache.get('b'), isNull);
-      expect(cache.get('c'), 3);
-      expect(cache.stats.evictions, 1);
+        cache.set('c', 3); // Should evict 'b'
+        expect(cache.get('a'), 10);
+        expect(cache.get('b'), isNull);
+        expect(cache.get('c'), 3);
+        expect(cache.stats.evictions, 1);
 
-      await cache.dispose();
-    });
+        await cache.dispose();
+      },
+    );
 
-    test('evicting an already-expired head records expiration instead of eviction',
-        () async {
-      var now = DateTime(2026, 6, 1, 10, 0, 0);
-      final cache = TtlCache<String, int>(
-        maxEntries: 2,
-        clock: () => now,
-      );
+    test(
+      'evicting an already-expired head records expiration instead of eviction',
+      () async {
+        var now = DateTime(2026, 6, 1, 10, 0, 0);
+        final cache = TtlCache<String, int>(maxEntries: 2, clock: () => now);
 
-      cache.set('expired_head', 1, ttl: const Duration(seconds: 5));
-      cache.set('fresh', 2, ttl: const Duration(seconds: 60));
+        cache.set('expired_head', 1, ttl: const Duration(seconds: 5));
+        cache.set('fresh', 2, ttl: const Duration(seconds: 60));
 
-      now = now.add(const Duration(seconds: 10));
-      cache.set('new_entry', 3, ttl: const Duration(seconds: 60));
+        now = now.add(const Duration(seconds: 10));
+        cache.set('new_entry', 3, ttl: const Duration(seconds: 60));
 
-      expect(cache.stats.expirations, 1);
-      expect(cache.stats.evictions, 0);
+        expect(cache.stats.expirations, 1);
+        expect(cache.stats.evictions, 0);
 
-      await cache.dispose();
-    });
+        await cache.dispose();
+      },
+    );
   });
 
   group('TtlCache single-flight getOrFetch', () {
-    test('deduplicates 10 concurrent calls into a single loader execution',
-        () async {
-      final cache = TtlCache<String, String>(
-        defaultTtl: const Duration(minutes: 1),
-      );
+    test(
+      'deduplicates 10 concurrent calls into a single loader execution',
+      () async {
+        final cache = TtlCache<String, String>(
+          defaultTtl: const Duration(minutes: 1),
+        );
 
-      var loaderCalls = 0;
-      final completer = Completer<String>();
+        var loaderCalls = 0;
+        final completer = Completer<String>();
 
-      final futures = List.generate(
-        10,
-        (_) => cache.getOrFetch('user_1', () {
+        final futures = List.generate(
+          10,
+          (_) => cache.getOrFetch('user_1', () {
+            loaderCalls++;
+            return completer.future;
+          }),
+        );
+
+        completer.complete('Alice');
+        final results = await Future.wait(futures);
+
+        expect(loaderCalls, 1);
+        expect(results, List<String>.filled(10, 'Alice'));
+        expect(cache.get('user_1'), 'Alice');
+
+        // Subsequent getOrFetch hits cache without calling loader again.
+        final cached = await cache.getOrFetch('user_1', () async {
           loaderCalls++;
-          return completer.future;
-        }),
-      );
+          return 'Bob';
+        });
+        expect(cached, 'Alice');
+        expect(loaderCalls, 1);
 
-      completer.complete('Alice');
-      final results = await Future.wait(futures);
+        await cache.dispose();
+      },
+    );
 
-      expect(loaderCalls, 1);
-      expect(results, List<String>.filled(10, 'Alice'));
-      expect(cache.get('user_1'), 'Alice');
+    test(
+      'cleans up in-flight map when loader throws so next call retries',
+      () async {
+        final cache = TtlCache<String, String>();
+        var attempts = 0;
 
-      // Subsequent getOrFetch hits cache without calling loader again.
-      final cached = await cache.getOrFetch('user_1', () async {
-        loaderCalls++;
-        return 'Bob';
-      });
-      expect(cached, 'Alice');
-      expect(loaderCalls, 1);
+        await expectLater(
+          Future.wait([
+            cache.getOrFetch('k', () async {
+              attempts++;
+              await Future<void>.delayed(Duration.zero);
+              throw StateError('network failed');
+            }),
+            cache.getOrFetch('k', () async {
+              attempts++;
+              return 'unreachable';
+            }),
+          ]),
+          throwsStateError,
+        );
+        expect(attempts, 1);
 
-      await cache.dispose();
-    });
+        final recovered = await cache.getOrFetch('k', () async {
+          attempts++;
+          return 'ok';
+        });
+        expect(recovered, 'ok');
+        expect(attempts, 2);
 
-    test('cleans up in-flight map when loader throws so next call retries',
-        () async {
-      final cache = TtlCache<String, String>();
-      var attempts = 0;
+        await cache.dispose();
+      },
+    );
 
-      await expectLater(
-        Future.wait([
-          cache.getOrFetch('k', () async {
-            attempts++;
-            await Future<void>.delayed(Duration.zero);
-            throw StateError('network failed');
-          }),
-          cache.getOrFetch('k', () async {
-            attempts++;
-            return 'unreachable';
-          }),
-        ]),
-        throwsStateError,
-      );
-      expect(attempts, 1);
-
-      final recovered = await cache.getOrFetch('k', () async {
-        attempts++;
-        return 'ok';
-      });
-      expect(recovered, 'ok');
-      expect(attempts, 2);
-
-      await cache.dispose();
-    });
-
-    test('supports nullable values and clear() during in-flight load',
-        () async {
+    test('supports nullable values and clear() during in-flight load', () async {
       final cache = TtlCache<String, String?>();
       final completer = Completer<String?>();
 

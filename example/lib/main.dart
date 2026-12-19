@@ -155,20 +155,14 @@ class _CacheDemoPageState extends State<CacheDemoPage> {
                   label: 'Force Expire / Purge',
                   onTap: _purgeExpired,
                 ),
-                _ActionButton(
-                  label: 'Clear All',
-                  onTap: _clearCache,
-                ),
+                _ActionButton(label: 'Clear All', onTap: _clearCache),
               ],
             ),
             const SizedBox(height: 12),
             if (_lastResult != null)
               Text(
                 _lastResult!,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF202124),
-                ),
+                style: const TextStyle(fontSize: 14, color: Color(0xFF202124)),
               ),
             const SizedBox(height: 12),
             const Text(

@@ -5,10 +5,7 @@ import '../models/cache_stats.dart';
 import 'ttl_cache.dart';
 
 class _SwrRecord<V> {
-  const _SwrRecord({
-    required this.value,
-    required this.freshUntil,
-  });
+  const _SwrRecord({required this.value, required this.freshUntil});
 
   final V value;
   final DateTime freshUntil;
@@ -87,7 +84,7 @@ class SwrCache<K, V> {
   final DateTime Function() _clock;
   late final TtlCache<K, _SwrRecord<V>> _cache;
   late final StreamSubscription<CacheEvent<K, _SwrRecord<V>>>
-      _eventSubscription;
+  _eventSubscription;
   final Map<K, Future<V>> _inFlight = <K, Future<V>>{};
   final StreamController<CacheEvent<K, V>> _eventController =
       StreamController<CacheEvent<K, V>>.broadcast();
@@ -116,12 +113,7 @@ class SwrCache<K, V> {
   ///
   /// Optional [ttl] and [staleGracePeriod] override the cache defaults for
   /// this entry.
-  void set(
-    K key,
-    V value, {
-    Duration? ttl,
-    Duration? staleGracePeriod,
-  }) {
+  void set(K key, V value, {Duration? ttl, Duration? staleGracePeriod}) {
     if (_isDisposed) return;
 
     final effectiveTtl = ttl ?? this.ttl;
@@ -140,10 +132,7 @@ class SwrCache<K, V> {
     final now = _clock();
     _cache.set(
       key,
-      _SwrRecord<V>(
-        value: value,
-        freshUntil: now.add(effectiveTtl),
-      ),
+      _SwrRecord<V>(value: value, freshUntil: now.add(effectiveTtl)),
       ttl: effectiveTtl + effectiveGrace,
     );
   }

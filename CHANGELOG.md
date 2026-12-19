@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Formatted `lib/src/core/stale_while_revalidate_cache.dart`, `lib/src/core/ttl_cache.dart`, and package files with `dart format` to satisfy pub.dev static analysis checks.
+
 ## 1.0.0
 
 - Initial production release of `dart_ttl_cache`.

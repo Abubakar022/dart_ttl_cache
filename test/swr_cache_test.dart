@@ -35,8 +35,7 @@ void main() {
   });
 
   group('SwrCache stale-while-revalidate behavior', () {
-    test('serves fresh, serves stale with background refresh, then hard-expires',
-        () async {
+    test('serves fresh, serves stale with background refresh, then hard-expires', () async {
       var now = DateTime(2026, 6, 1, 10, 0, 0);
       final swr = SwrCache<String, String>(
         ttl: const Duration(seconds: 10),
@@ -114,8 +113,7 @@ void main() {
       await swr.dispose();
     });
 
-    test('forwards all event types and supports remove, purgeExpired, clear, dispose',
-        () async {
+    test('forwards all event types and supports remove, purgeExpired, clear, dispose', () async {
       var now = DateTime(2026, 6, 1, 10, 0, 0);
       final swr = SwrCache<String, int>(
         ttl: const Duration(seconds: 5),

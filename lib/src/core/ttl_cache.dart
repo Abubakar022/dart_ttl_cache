@@ -34,11 +34,8 @@ class TtlCache<K, V> {
   ///   per-entry `ttl` is specified. Must be non-negative if provided.
   /// - [clock]: Optional clock function returning the current [DateTime],
   ///   useful for deterministic unit testing. Defaults to [DateTime.now].
-  TtlCache({
-    this.maxEntries,
-    this.defaultTtl,
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now {
+  TtlCache({this.maxEntries, this.defaultTtl, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now {
     if (maxEntries != null && maxEntries! <= 0) {
       throw ArgumentError.value(
         maxEntries,
@@ -96,12 +93,12 @@ class TtlCache<K, V> {
   /// Returns an immutable [CacheStats] snapshot of hits, misses, evictions,
   /// expirations, and current cache size.
   CacheStats get stats => CacheStats(
-        hits: _hits,
-        misses: _misses,
-        evictions: _evictions,
-        expirations: _expirations,
-        size: _entries.length,
-      );
+    hits: _hits,
+    misses: _misses,
+    evictions: _evictions,
+    expirations: _expirations,
+    size: _entries.length,
+  );
 
   /// Inserts or updates [key] with [value].
   ///
@@ -131,7 +128,9 @@ class TtlCache<K, V> {
     _entries.remove(key);
     _entries[key] = entry;
 
-    _emit(CacheSetEvent<K, V>(key, value, timestamp: now, expiresAt: expiresAt));
+    _emit(
+      CacheSetEvent<K, V>(key, value, timestamp: now, expiresAt: expiresAt),
+    );
 
     if (maxEntries != null && _entries.length > maxEntries!) {
       _evictLeastRecentlyUsed(now);
@@ -265,11 +264,7 @@ class TtlCache<K, V> {
   /// callers and the in-flight entry is cleaned up so subsequent calls retry.
   ///
   /// If the cache is disposed, [loader] is invoked directly without caching.
-  Future<V> getOrFetch(
-    K key,
-    Future<V> Function() loader, {
-    Duration? ttl,
-  }) {
+  Future<V> getOrFetch(K key, Future<V> Function() loader, {Duration? ttl}) {
     if (_isDisposed) {
       return loader();
     }

@@ -2,7 +2,7 @@ name: dart_ttl_cache
 description: >-
   A lightweight, zero-dependency, type-safe in-memory cache for Dart and Flutter
   with TTL expiration, LRU eviction, single-flight deduplication, and SWR support.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/Abubakar022/dart_ttl_cache
 issue_tracker: https://github.com/Abubakar022/dart_ttl_cache/issues
 topics:
